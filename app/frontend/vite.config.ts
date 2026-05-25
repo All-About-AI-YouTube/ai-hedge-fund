@@ -4,6 +4,9 @@ import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  build: {
+    cssMinify: 'esbuild',
+  },
   plugins: [react()],
   resolve: {
     alias: {

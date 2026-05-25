@@ -1,9 +1,11 @@
 from datetime import datetime, timedelta
-from pydantic import BaseModel, Field, field_validator, model_validator
-from typing import List, Optional, Dict, Any
-from src.llm.models import ModelProvider
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
 from app.backend.services.graph import extract_base_agent_key
+from src.llm.models import ModelProvider
 
 
 class FlowRunStatus(str, Enum):
@@ -206,8 +208,7 @@ class FlowResponse(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FlowSummaryResponse(BaseModel):
@@ -221,8 +222,7 @@ class FlowSummaryResponse(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Flow Run schemas
@@ -255,8 +255,7 @@ class FlowRunResponse(BaseModel):
     results: Optional[Dict[str, Any]]
     error_message: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FlowRunSummaryResponse(BaseModel):
@@ -271,8 +270,7 @@ class FlowRunSummaryResponse(BaseModel):
     completed_at: Optional[datetime]
     error_message: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # API Key schemas
@@ -305,8 +303,7 @@ class ApiKeyResponse(BaseModel):
     updated_at: Optional[datetime]
     last_used: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ApiKeySummaryResponse(BaseModel):
@@ -321,8 +318,7 @@ class ApiKeySummaryResponse(BaseModel):
     last_used: Optional[datetime]
     has_key: bool = True  # Indicates if a key is set
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ApiKeyBulkUpdateRequest(BaseModel):

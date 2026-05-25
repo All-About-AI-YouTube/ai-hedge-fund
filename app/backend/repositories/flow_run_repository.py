@@ -1,7 +1,9 @@
-from typing import List, Optional, Dict, Any
-from datetime import datetime
-from sqlalchemy.orm import Session
+from datetime import datetime, UTC
+from typing import Any, Dict, List, Optional
+
 from sqlalchemy import desc, func
+from sqlalchemy.orm import Session
+
 from app.backend.database.models import HedgeFundFlowRun
 from app.backend.models.schemas import FlowRunStatus
 
@@ -75,9 +77,9 @@ class FlowRunRepository:
 
             # Update timing based on status
             if status == FlowRunStatus.IN_PROGRESS and not flow_run.started_at:
-                flow_run.started_at = datetime.utcnow()
+                flow_run.started_at = datetime.now(UTC)
             elif status in [FlowRunStatus.COMPLETE, FlowRunStatus.ERROR] and not flow_run.completed_at:
-                flow_run.completed_at = datetime.utcnow()
+                flow_run.completed_at = datetime.now(UTC)
 
         # Update results and error message
         if results is not None:

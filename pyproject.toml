@@ -80,10 +80,14 @@ profile = "black"
 force_alphabetical_sort_within_sections = true
 
 [tool.mypy]
+files = ["app/backend", "tests/backend"]
 python_version = "3.11"
 strict = false
+namespace_packages = true
+explicit_package_bases = true
 ignore_missing_imports = true
 no_strict_optional = true
+exclude = ["^src/backend/"]
 
 [tool.bandit]
 exclude_dirs = ["tests"]
