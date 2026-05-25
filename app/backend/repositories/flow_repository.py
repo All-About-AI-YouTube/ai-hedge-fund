@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from sqlalchemy.orm import Session
 
@@ -14,11 +14,11 @@ class FlowRepository:
     def create_flow(
         self,
         name: str,
-        nodes: dict,
-        edges: dict,
+        nodes: Any,
+        edges: Any,
         description: str = None,
-        viewport: dict = None,
-        data: dict = None,
+        viewport: Any = None,
+        data: Any = None,
         is_template: bool = False,
         tags: List[str] = None,
     ) -> HedgeFundFlow:
@@ -63,10 +63,10 @@ class FlowRepository:
         flow_id: int,
         name: str = None,
         description: str = None,
-        nodes: dict = None,
-        edges: dict = None,
-        viewport: dict = None,
-        data: dict = None,
+        nodes: Any = None,
+        edges: Any = None,
+        viewport: Any = None,
+        data: Any = None,
         is_template: bool = None,
         tags: List[str] = None,
     ) -> Optional[HedgeFundFlow]:
@@ -76,21 +76,21 @@ class FlowRepository:
             return None
 
         if name is not None:
-            flow.name = name
+            flow.name = name  # type: ignore[assignment]
         if description is not None:
-            flow.description = description
+            flow.description = description  # type: ignore[assignment]
         if nodes is not None:
-            flow.nodes = nodes
+            flow.nodes = nodes  # type: ignore[assignment]
         if edges is not None:
-            flow.edges = edges
+            flow.edges = edges  # type: ignore[assignment]
         if viewport is not None:
-            flow.viewport = viewport
+            flow.viewport = viewport  # type: ignore[assignment]
         if data is not None:
-            flow.data = data
+            flow.data = data  # type: ignore[assignment]
         if is_template is not None:
-            flow.is_template = is_template
+            flow.is_template = is_template  # type: ignore[assignment]
         if tags is not None:
-            flow.tags = tags
+            flow.tags = tags  # type: ignore[assignment]
 
         self.db.commit()
         self.db.refresh(flow)
@@ -116,11 +116,11 @@ class FlowRepository:
 
         return self.create_flow(
             name=copy_name,
-            description=original.description,
+            description=original.description,  # type: ignore[arg-type]
             nodes=original.nodes,
             edges=original.edges,
             viewport=original.viewport,
             data=original.data,
             is_template=False,  # Copies are not templates by default
-            tags=original.tags,
+            tags=original.tags,  # type: ignore[arg-type]
         )

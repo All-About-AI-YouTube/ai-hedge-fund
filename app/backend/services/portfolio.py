@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from app.backend.models.schemas import PortfolioPosition
 
@@ -8,9 +8,9 @@ def create_portfolio(
     margin_requirement: float,
     tickers: list[str],
     portfolio_positions: Optional[List[PortfolioPosition]] = None,
-) -> dict:
+) -> dict[str, Any]:
     # Initialize base portfolio structure
-    portfolio = {
+    portfolio: dict[str, Any] = {
         "cash": initial_cash,  # Initial cash amount
         "margin_requirement": margin_requirement,  # Initial margin requirement
         "margin_used": 0.0,  # total margin usage across all short positions

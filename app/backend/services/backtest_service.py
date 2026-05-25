@@ -33,7 +33,7 @@ class BacktestService:
         initial_capital: float,
         model_name: str = "gpt-4.1",
         model_provider: str = "OpenAI",
-        request: dict = {},
+        request: Any = None,
     ):
         """
         Initialize the backtest service.
@@ -57,7 +57,7 @@ class BacktestService:
         self.model_name = model_name
         self.model_provider = model_provider
         self.request = request
-        self.portfolio_values = []
+        self.portfolio_values: list[dict[str, Any]] = []
 
     def execute_trade(self, ticker: str, action: str, quantity: float, current_price: float) -> int:
         """
@@ -107,7 +107,7 @@ class BacktestService:
                 return 0
 
         elif action == "sell":
-            quantity = min(quantity, position["long"])
+            quantity = int(min(quantity, position["long"]))
             if quantity > 0:
                 avg_cost_per_share = position["long_cost_basis"] if position["long"] > 0 else 0
                 realized_gain = (current_price - avg_cost_per_share) * quantity
@@ -173,7 +173,7 @@ class BacktestService:
                 return 0
 
         elif action == "cover":
-            quantity = min(quantity, position["short"])
+            quantity = int(min(quantity, position["short"]))
             if quantity > 0:
                 cover_cost = quantity * current_price
                 avg_short_price = position["short_cost_basis"] if position["short"] > 0 else 0

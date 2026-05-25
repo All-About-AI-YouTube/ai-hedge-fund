@@ -1,6 +1,7 @@
 import asyncio
 import json
 import re
+from typing import Any, Callable, cast, Protocol
 
 from langchain_core.messages import HumanMessage
 from langgraph.graph import END, StateGraph
@@ -11,6 +12,10 @@ from src.agents.risk_manager import risk_management_agent
 from src.graph.state import AgentState
 from src.main import start
 from src.utils.analysts import ANALYST_CONFIG
+
+
+class GraphInvoker(Protocol):
+    def invoke(self, input: dict[str, Any]) -> dict[str, Any]: ...
 
 
 def extract_base_agent_key(unique_id: str) -> str:
@@ -63,6 +68,7 @@ def create_graph(graph_nodes: list, graph_edges: list) -> StateGraph:
             continue
 
         node_name, node_func = analyst_nodes[base_agent_key]
+        node_func = cast(Callable[..., Any], node_func)
         agent_function = create_agent_function(node_func, unique_agent_id)
         graph.add_node(unique_agent_id, agent_function)
 
@@ -132,7 +138,16 @@ def create_graph(graph_nodes: list, graph_edges: list) -> StateGraph:
     return graph
 
 
-async def run_graph_async(graph, portfolio, tickers, start_date, end_date, model_name, model_provider, request=None):
+async def run_graph_async(
+    graph: GraphInvoker,
+    portfolio: dict[str, Any],
+    tickers: list[str],
+    start_date: str,
+    end_date: str,
+    model_name: str,
+    model_provider: str,
+    request: Any = None,
+) -> dict[str, Any]:
     """Async wrapper for run_graph to work with asyncio."""
     # Use run_in_executor to run the synchronous function in a separate thread
     # so it doesn't block the event loop
@@ -144,15 +159,15 @@ async def run_graph_async(graph, portfolio, tickers, start_date, end_date, model
 
 
 def run_graph(
-    graph: StateGraph,
-    portfolio: dict,
+    graph: GraphInvoker,
+    portfolio: dict[str, Any],
     tickers: list[str],
     start_date: str,
     end_date: str,
     model_name: str,
     model_provider: str,
-    request=None,
-) -> dict:
+    request: Any = None,
+) -> dict[str, Any]:
     """
     Run the graph with the given portfolio, tickers,
     start date, end date, show reasoning, model name,

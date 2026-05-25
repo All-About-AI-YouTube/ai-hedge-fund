@@ -1,4 +1,4 @@
-from typing import Dict, Optional
+from typing import cast, Dict, Optional
 
 from sqlalchemy.orm import Session
 
@@ -17,9 +17,9 @@ class ApiKeyService:
         suitable for injecting into requests
         """
         api_keys = self.repository.get_all_api_keys(include_inactive=False)
-        return {key.provider: key.key_value for key in api_keys}
+        return {cast(str, key.provider): cast(str, key.key_value) for key in api_keys}
 
     def get_api_key(self, provider: str) -> Optional[str]:
         """Get a specific API key by provider"""
         api_key = self.repository.get_api_key_by_provider(provider)
-        return api_key.key_value if api_key else None
+        return cast(str, api_key.key_value) if api_key else None

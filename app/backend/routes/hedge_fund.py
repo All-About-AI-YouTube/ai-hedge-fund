@@ -1,5 +1,6 @@
 import asyncio
 import json
+from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -23,6 +24,7 @@ from app.backend.services.api_key_service import ApiKeyService
 from app.backend.services.backtest_service import BacktestService
 from app.backend.services.graph import (
     create_graph,
+    GraphInvoker,
     parse_hedge_fund_response,
     run_graph_async,
 )
@@ -59,15 +61,17 @@ async def run(request_data: HedgeFundRequest, request: Request, db: Session = De
 
         # Construct agent graph using the React Flow graph structure
         graph = create_graph(graph_nodes=request_data.graph_nodes, graph_edges=request_data.graph_edges)
-        graph = graph.compile()
+        compiled_graph = cast(GraphInvoker, graph.compile())
 
         # Log a test progress update for debugging
         progress.update_status("system", None, "Preparing hedge fund run")
 
         # Convert model_provider to string if it's an enum
-        model_provider = request_data.model_provider
-        if hasattr(model_provider, "value"):
-            model_provider = model_provider.value
+        model_provider: str = (
+            request_data.model_provider.value
+            if hasattr(request_data.model_provider, "value")
+            else request_data.model_provider
+        )
 
         # Function to detect client disconnection
         async def wait_for_disconnect():
@@ -101,7 +105,7 @@ async def run(request_data: HedgeFundRequest, request: Request, db: Session = De
                 # Start the graph execution in a background task
                 run_task = asyncio.create_task(
                     run_graph_async(
-                        graph=graph,
+                        graph=compiled_graph,
                         portfolio=portfolio,
                         tickers=request_data.tickers,
                         start_date=request_data.start_date,
@@ -201,9 +205,11 @@ async def backtest(request_data: BacktestRequest, request: Request, db: Session 
         db.close()  # release connection before the long-running streaming response
 
         # Convert model_provider to string if it's an enum
-        model_provider = request_data.model_provider
-        if hasattr(model_provider, "value"):
-            model_provider = model_provider.value
+        model_provider: str = (
+            request_data.model_provider.value
+            if hasattr(request_data.model_provider, "value")
+            else request_data.model_provider
+        )
 
         # Create the portfolio (same as /run endpoint)
         portfolio = create_portfolio(
@@ -215,11 +221,11 @@ async def backtest(request_data: BacktestRequest, request: Request, db: Session 
 
         # Construct agent graph using the React Flow graph structure (same as /run endpoint)
         graph = create_graph(graph_nodes=request_data.graph_nodes, graph_edges=request_data.graph_edges)
-        graph = graph.compile()
+        compiled_graph = cast(GraphInvoker, graph.compile())
 
         # Create backtest service with the compiled graph
         backtest_service = BacktestService(
-            graph=graph,
+            graph=compiled_graph,
             portfolio=portfolio,
             tickers=request_data.tickers,
             start_date=request_data.start_date,
@@ -227,7 +233,7 @@ async def backtest(request_data: BacktestRequest, request: Request, db: Session 
             initial_capital=request_data.initial_capital,
             model_name=request_data.model_name,
             model_provider=model_provider,
-            request=request_data,  # Pass the full request for agent-specific model access
+            request=request_data.model_dump(),  # Pass request payload for agent-specific model access
         )
 
         # Function to detect client disconnection
